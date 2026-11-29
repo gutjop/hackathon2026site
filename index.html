@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applaudir ou protester</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sober, like a newspaper graphics desk covering the Assemblée.
+   IDEA: the official "compte rendu intégral", stage directions in italics between parentheses.
+   PICTURE: the hemicycle itself, one seat per speech, lit by the chamber's reaction.
+   COLOUR and TYPE: white ground, velvet red of the seats, slate ink, blue for the lexicon; Public Sans + Source Serif italics.
+   LAYOUT: finding + hemicycle first, then evidence bands, a live tester, method and limits. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14161b);--ink:light-dark(#1c2027,#eceef2);--mut:light-dark(#5b6270,#a3a9b6);
+--line:light-dark(#e3e5ea,#2c3039);--soft:light-dark(#f5f5f7,#1c1f26);
+--red:light-dark(#b3122e,#ff5c73);--dis:light-dark(#e08a00,#ffb347);--lex:light-dark(#2457d6,#7aa2ff);--seat:light-dark(#d9dbe1,#3a3f4b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 10px;text-wrap:balance;font-weight:800}
+p{max-width:68ch;margin:0 0 12px}
+.lead{font-size:18px}
+.mut{color:var(--mut);font-size:14px}
+.didas{font-family:"Source Serif 4",Georgia,serif;font-style:italic;color:var(--mut)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:center}
+.kpis{display:flex;flex-wrap:wrap;gap:24px;margin:18px 0}
+.kpi b{display:block;font-size:clamp(32px,4vw,44px);line-height:1;color:var(--red);font-weight:800}
+.kpi span{font-size:14px;color:var(--mut)}
+.hemi{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tog{display:inline-flex;border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px;margin:10px 0;flex-wrap:wrap}
+.tog button{font:600 15px "Public Sans",sans-serif;border:0;background:none;color:var(--ink);padding:10px 16px;border-radius:10px;cursor:pointer;min-height:44px}
+.tog button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--lex);outline-offset:2px}
+.alt{background:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end;height:240px;border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
+.bar div{border-radius:6px 6px 0 0;transition:height .5s ease,background .3s}
+.bar b{font-size:22px;margin-bottom:4px}
+.bar small{display:block;color:var(--mut);font-size:13px}
+.blab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;text-align:center;font-size:14px;color:var(--mut);margin-top:6px}
+.or{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:8px 12px;align-items:center;font-size:14px}
+.or .track{position:relative;height:24px}
+.or .track .one{position:absolute;left:33.3%;top:-4px;bottom:-4px;border-left:1px dashed var(--mut)}
+.or .track .ci{position:absolute;top:10px;height:4px;border-radius:2px}
+.or .track .pt{position:absolute;top:5px;width:14px;height:14px;border-radius:50%;margin-left:-7px}
+.or .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.axis{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:12px;font-size:12px;color:var(--mut)}
+.axis div:nth-child(2){display:flex;justify-content:space-between}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.card b{font-size:34px;line-height:1.1;display:block}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-top:6px}
+.meter{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:4px}
+.meter div{height:100%}
+textarea{width:100%;min-height:170px;font:16px/1.5 "Source Serif 4",Georgia,serif;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.presets button{font:600 14px "Public Sans",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:10px 12px;min-height:44px;cursor:pointer}
+.prob{font-size:clamp(48px,8vw,84px);font-weight:800;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+.hl{margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);font-family:"Source Serif 4",Georgia,serif;max-height:200px;overflow:auto;overflow-wrap:anywhere}
+.hl mark{background:none;color:var(--red);font-weight:700;border-bottom:2px solid var(--red)}
+.hl em{color:var(--dis);font-style:normal;font-weight:700}
+.quotes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.quotes blockquote{margin:0;border-left:3px solid var(--red);padding:4px 0 4px 14px;font-family:"Source Serif 4",Georgia,serif}
+.quotes cite{display:block;font:13px "Public Sans",sans-serif;color:var(--mut);margin-top:6px;font-style:normal}
+ul{padding-left:1.2em;max-width:70ch}li{margin-bottom:6px}
+footer{border-top:1px solid var(--line)}
+@media(max-width:820px){.hero,.two,.quotes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.or,.axis{grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.6em}.bars{height:190px}.cmp{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.th{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:6px 12px;align-items:center;font-size:14px}
+.th .track{position:relative;height:34px}
+.th .one{position:absolute;left:var(--x1);top:0;bottom:0;border-left:1px dashed var(--mut)}
+.th .ci{position:absolute;height:4px;border-radius:2px}
+.th .pt{position:absolute;width:12px;height:12px;border-radius:50%;margin-left:-6px}
+.ax{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:12px;font-size:12px;color:var(--mut)}
+.ax div:nth-child(2){position:relative;height:16px}.ax span{position:absolute;transform:translateX(-50%)}
+.intl{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 12px;align-items:center;font-size:14px}
+.intl .bars2{position:relative;height:44px;margin-right:3.4em}
+.intl .b{position:absolute;height:16px;border-radius:0 4px 4px 0;display:flex;align-items:center}
+.intl .b.neg{border-radius:4px 0 0 4px;justify-content:flex-end}
+.intl .b span{font-size:12px;font-weight:600;white-space:nowrap;padding:0 6px;position:absolute}
+.intl .b:not(.neg) span{left:100%}.intl .b.neg span{right:100%}
+.wedge{font:600 13px "Public Sans",sans-serif}
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.chain .card b{font-size:26px}
+@media(max-width:820px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.langbar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:6px max(5vw,16px)}
+.langbar .wrap{display:flex;justify-content:flex-end}
+.langbar .tog{margin:0}
+.langbar .tog button{min-height:36px;padding:6px 14px}
+</style>
+</head>
+<body>
+
+<div class="langbar"><div class="wrap">
+  <div class="tog" role="group" aria-label="Langue / Language">
+    <button id="l-fr" lang="fr" aria-pressed="true">Français</button>
+    <button id="l-en" lang="en" aria-pressed="false">English</button>
+  </div>
+</div></div>
+
+<section class="band"><div class="wrap hero">
+  <div>
+    <p class="mut" data-t="kicker">Hi!ckathon #7 · IA &amp; démocratie · Piste 4 : émotion et théâtralité · 869 896 prises de parole, 4 parlements</p>
+    <h1 data-t="h1">Applaudir ou protester&nbsp;? L'émotion rassemble, l'interpellation enflamme</h1>
+    <p class="lead" data-t="lead">Nous avons lu les <span class="didas">(Applaudissements…)</span> et <span class="didas">(Protestations sur les bancs…)</span> consignés par les rapporteurs de l'Assemblée nationale, puis comparé l'enchaînement des prises de parole dans quatre parlements. Les discours qui interpellent le plus directement leur destinataire font <strong>deux fois plus</strong> réagir la salle.</p>
+    <div class="kpis">
+      <div class="kpi"><b>×2</b><span data-t="kpi1">de réactions pour le tiers des discours le plus interpellant (6,0 % contre 2,9 %)</span></div>
+      <div class="kpi"><b data-num>52 %</b><span data-t="kpi2">des réactions de la salle sont provoquées par ce tiers</span></div>
+    </div>
+  </div>
+  <div>
+    <svg class="hemi" id="hemi" viewBox="0 18 600 296" role="img" data-t-aria="hemi-aria" aria-label="Hémicycle : répartition des réactions de la salle selon le discours qui les provoque"></svg>
+    <div class="tog" role="group" data-t-aria="tog1-aria" aria-label="Mesure utilisée pour classer les discours">
+      <button id="h-conf" data-t="h-conf" aria-pressed="true">Par interpellation</button>
+      <button id="h-lex" data-t="h-lex" aria-pressed="false">Par vocabulaire émotionnel</button>
+    </div>
+    <div class="legend" id="hemi-leg"></div>
+    <p class="mut" id="hemi-note"></p>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+  <div>
+    <h2 data-t="h2-a">Le tiers le plus interpellant fait deux fois plus réagir la salle</h2>
+    <p data-t="p-a">Nous avons réparti les 80 186 discours de l'Assemblée (2007-2024) en trois groupes égaux, de la mesure la plus faible à la plus forte. Avec le vocabulaire émotionnel, le taux de réaction augmente puis plafonne. Avec l'interpellation directe, il reste bas, puis double d'un coup dans le tiers le plus interpellant.</p>
+    <div class="tog" role="group" data-t-aria="tog2-aria" aria-label="Mesure">
+      <button id="m-conf" data-t="m-conf" aria-pressed="true">Interpellation (« vous » + « ! »)</button>
+      <button id="m-lex" data-t="m-lex" aria-pressed="false">Vocabulaire émotionnel</button>
+    </div>
+    <p class="mut" data-t="mut-a">Barres : part des discours suivis d'une réaction consignée, avec l'intervalle de confiance à 95 %.</p>
+  </div>
+  <div>
+    <div class="bars" id="bars"></div>
+    <div class="blab"><span data-t="bl1">Faible</span><span data-t="bl2">Moyen</span><span data-t="bl3">Élevé</span></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2 data-t="h2-b">Deux théâtres : on applaudit l'émotion, on proteste contre l'interpellation</h2>
+    <p data-t="p-b">Une régression logistique estime l'effet propre de chaque mesure, à longueur égale. Les <strong>applaudissements</strong> répondent d'abord au vocabulaire émotionnel <em>positif</em> : on galvanise son camp. Les <strong>protestations</strong> répondent à l'adresse directe et aux exclamations, sur un ton <em>négatif</em> : on provoque l'autre camp. Entre 2007 et 2012, la majorité a protesté plus souvent (558 fois) que l'opposition (412).</p>
+    <p class="mut" data-t="mut-b">Odds ratio pour +1 écart-type, avec IC à 95 %. Assemblée nationale, 80 186 discours, 1 785 applaudissements, 1 170 protestations. Toutes mesures confondues et avec effets fixes par année : adresse 1,39, exclamations 1,28, arousal 1,43.</p>
+  </div>
+  <div>
+    <div class="legend" style="margin-bottom:10px">
+      <span><i style="background:var(--red)"></i><span data-t="lg-b1">Applaudissements</span></span>
+      <span><i style="background:var(--dis)"></i><span data-t="lg-b2">Protestations, exclamations</span></span>
+    </div>
+    <div id="th" class="th"></div>
+    <div class="ax"><div></div><div id="axis"></div></div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+  <div>
+    <h2 data-t="h2-c">Le théâtre de la séance échappe aux compteurs d'émotion</h2>
+    <p data-t="p-c">Les interpellations lancées depuis les bancs représentent 30 % des prises de parole à l'Assemblée et 27 % au Sénat. Elles contiennent 62 fois plus de points d'exclamation que les discours, mais un indicateur fondé sur le vocabulaire leur attribue le même score émotionnel. Mesurer seulement les mots revient à sous-estimer la conflictualité réelle.</p>
+  </div>
+  <div class="cmp">
+    <div class="card"><span class="mut" data-t="c1-l">Arousal lexical (NRC), Assemblée</span>
+      <div class="row"><span data-t="speeches">Discours</span><span data-num>0,467</span></div><div class="meter"><div style="width:93%;background:var(--seat)"></div></div>
+      <div class="row"><span data-t="interj">Interpellations</span><span data-num>0,469</span></div><div class="meter"><div style="width:94%;background:var(--lex)"></div></div>
+      <b style="margin-top:10px">≈</b><span class="mut" data-t="c1-n">aucune différence (Sénat : 0,458 contre 0,462)</span></div>
+    <div class="card"><span class="mut" data-t="c2-l">« ! » pour 100 mots, Assemblée</span>
+      <div class="row"><span data-t="speeches">Discours</span><span data-num>0,2</span></div><div class="meter"><div style="width:2%;background:var(--seat)"></div></div>
+      <div class="row"><span data-t="interj">Interpellations</span><span data-num>12,9</span></div><div class="meter"><div style="width:100%;background:var(--red)"></div></div>
+      <b style="margin-top:10px;color:var(--red)">×62</b><span class="mut" data-t="c2-n">dans les interpellations (Sénat : ×47)</span></div>
+  </div>
+</div></section>
+
+<section class="band" id="international"><div class="wrap two">
+  <div>
+    <h2 data-t="h2-d">Dans trois parlements sur quatre, l'interpellation appelle une réplique</h2>
+    <p data-t="p-d1">Seule l'Assemblée conserve les réactions de la salle dans ses textes (3,8 % des discours, contre 0,08 % au plus ailleurs). Pour comparer les quatre parlements, nous avons utilisé un indicateur commun : la prise de parole suivante est-elle une interpellation ?</p>
+    <p data-t="p-d2">À l'Assemblée, au Sénat et aux Communes, les discours les plus interpellants rendent une réplique plus probable. Le vocabulaire émotionnel, lui, n'a pas d'effet constant d'un parlement à l'autre.</p>
+    <p class="mut" data-t="mut-d1">Variation entre le tiers le plus élevé et le tiers le plus faible. *Congrès américain : le <em>Congressional Record</em> ne note presque pas d'interpellations, et les lignes courtes y sont surtout des formules comme « I yield ». Cet indicateur y est peu fiable.</p>
+  </div>
+  <div>
+    <div class="legend" style="margin-bottom:10px">
+      <span><i style="background:var(--red)"></i><span data-t="lg-d1">Interpellation directe</span></span>
+      <span><i style="background:var(--lex)"></i><span data-t="lg-d2">Vocabulaire émotionnel</span></span>
+    </div>
+    <div class="intl" id="intl"></div>
+    <div class="chain" id="chain"></div>
+    <p class="mut" data-t="mut-d2">Cartes : probabilité que la prise de parole suivante soit une interpellation, après une interpellation et après un discours.</p>
+  </div>
+</div></section>
+
+<section class="band alt" id="testeur"><div class="wrap two">
+  <div>
+    <h2 data-t="h2-t">Testez un discours</h2>
+    <p data-t="p-t">Collez un texte. Le modèle compte l'adresse directe (vous, votre, vos) et les exclamations, puis estime la probabilité qu'un tel discours soit suivi d'une réaction consignée dans l'hémicycle.</p>
+    <div class="presets">
+      <button data-p="0" data-t="pre0">Discours interpellant</button>
+      <button data-p="1" data-t="pre1">Discours technique</button>
+      <button data-p="2" data-t="pre2">Effacer</button>
+    </div>
+    <textarea id="txt" data-t-aria="txt-aria" aria-label="Texte du discours"></textarea>
+    <p class="mut" data-t="mut-t">Modèle logistique simple (adresse, exclamations, longueur), calibré sur le taux moyen de réaction de l'Assemblée (3,8 %). Il s'agit d'un outil pédagogique, pas d'une prédiction fiable pour un discours en particulier.</p>
+  </div>
+  <div>
+    <div class="mut" data-t="t-prob">Probabilité estimée d'une réaction</div>
+    <div class="prob" id="prob">-</div>
+    <div class="row"><span data-t="t-v">« vous » pour 100 mots</span><strong id="sv">-</strong></div>
+    <div class="row"><span data-t="t-e">« ! » pour 100 mots</span><strong id="se">-</strong></div>
+    <div class="row"><span data-t="t-w">Mots</span><strong id="sw">-</strong></div>
+    <div class="row"><span data-t="t-avg">Taux moyen à l'Assemblée</span><strong data-num>3,8 %</strong></div>
+    <div class="hl" id="hl" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 data-t="h2-q">Des extraits qui ont fait réagir la salle</h2>
+  <div class="quotes" id="quotes"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+  <div>
+    <h2 data-t="h2-m">Méthode</h2>
+    <ul>
+      <li data-t="m1"><strong>Données :</strong> 869 896 prises de parole, soit 217 474 par parlement (Assemblée nationale, Sénat, Chambre des communes, Congrès américain), de 1988 à 2026.</li>
+      <li data-t="m2"><strong>Mesure de la réaction :</strong> les didascalies (applaudissements, « Très bien ! », exclamations, protestations, rires ; « Hear, hear », « Interruption » en anglais) sont extraites par des règles lisibles. Les mentions de procédure sont exclues.</li>
+      <li data-t="m3"><strong>Pas de fuite d'information :</strong> les didascalies sont retirées du texte avant de calculer le style. L'adresse directe est définie pour chaque langue : « vous » en français, « you » et « the hon. Gentleman » au Parlement britannique.</li>
+      <li data-t="m4"><strong>Modèles :</strong> régressions logistiques avec effets fixes par année, menées séparément pour chaque parlement. Validation croisée en 5 plis, gradient boosting, importance par permutation.</li>
+      <li data-t="m5"><strong>Frugalité :</strong> pas de GPU ni de modèle de langue. Un million de lignes sont traitées en moins d'une minute sur CPU.</li>
+    </ul>
+  </div>
+  <div>
+    <h2 data-t="h2-l">Limites</h2>
+    <ul>
+      <li data-t="l1">L'enregistrement des réactions varie fortement selon les années, probablement à cause de changements de transcription. C'est pourquoi les modèles incluent des effets fixes par année.</li>
+      <li data-t="l2">Les textes du Sénat, des Communes et du Congrès ne conservent presque pas les réactions de la salle.</li>
+      <li data-t="l3">L'analyse de l'enchaînement suppose que l'ordre des lignes suit celui de la séance.</li>
+      <li data-t="l4">Il s'agit de corrélations, pas de causalité.</li>
+    </ul>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p data-t="f1"><strong>Équipe 22</strong> : Donatien Flipo, Rathin Dharani, Pierre Rollin, Yunes Semlali, Aaron Yazdi</p>
+  <p class="mut" data-t="f2">Hi!ckathon #7, Hi! PARIS, novembre 2026. Code : <a href="https://github.com/">[lien vers le dépôt GitHub]</a>. Projet réalisé dans le cadre du dépôt public Hi!ckathon #7.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let lang="fr";
+
+/* ---------- English copy for the static HTML (French is read from the page itself) ---------- */
+const EN={
+"kicker":`Hi!ckathon #7 · AI &amp; democracy · Track 4: emotion and theatricality · 869,896 speaking turns, 4 parliaments`,
+"h1":`Applaud or protest?&nbsp;Emotion unites, confrontation inflames`,
+"lead":`We read the <span class="didas">(Applause…)</span> and <span class="didas">(Protests on the benches…)</span> recorded by the National Assembly's reporters, then compared how speaking turns follow one another in four parliaments. The speeches that confront their target most directly make the room react <strong>twice as often</strong>.`,
+"kpi1":`more reactions for the most confrontational third of speeches (6.0% vs 2.9%)`,
+"kpi2":`of the room's reactions are triggered by that third`,
+"hemi-aria":`Hemicycle: distribution of the room's reactions by the speech that triggers them`,
+"tog1-aria":`Measure used to rank speeches`,
+"h-conf":`By confrontation`,
+"h-lex":`By emotional vocabulary`,
+
+"h2-a":`The most confrontational third makes the room react twice as often`,
+"p-a":`We split the Assembly's 80,186 speeches (2007-2024) into three equal groups, from the weakest to the strongest measure. With emotional vocabulary, the reaction rate rises and then levels off. With direct confrontation, it stays low, then doubles all at once in the most confrontational third.`,
+"tog2-aria":`Measure`,
+"m-conf":`Confrontation (“you” + “!”)`,
+"m-lex":`Emotional vocabulary`,
+"mut-a":`Bars: share of speeches followed by a recorded reaction, with the 95% confidence interval.`,
+"bl1":`Low`,"bl2":`Medium`,"bl3":`High`,
+
+"h2-b":`Two theatres: we applaud emotion, we protest confrontation`,
+"p-b":`A logistic regression estimates the independent effect of each measure, holding length constant. <strong>Applause</strong> responds first to <em>positive</em> emotional vocabulary: you rally your own side. <strong>Protests</strong> respond to direct address and exclamations, in a <em>negative</em> tone: you provoke the other side. Between 2007 and 2012, the majority protested more often (558 times) than the opposition (412).`,
+"mut-b":`Odds ratio for +1 standard deviation, with 95% CI. National Assembly, 80,186 speeches, 1,785 applause events, 1,170 protests. All measures combined and with year fixed effects: address 1.39, exclamations 1.28, arousal 1.43.`,
+"lg-b1":`Applause`,
+"lg-b2":`Protests, exclamations`,
+
+"h2-c":`The theatre of the sitting escapes emotion counters`,
+"p-c":`Interjections shouted from the benches make up 30% of speaking turns in the Assembly and 27% in the Senate. They contain 62 times more exclamation marks than speeches, yet a vocabulary-based indicator gives them the same emotional score. Measuring only words means underestimating the real level of conflict.`,
+"c1-l":`Lexical arousal (NRC), Assembly`,
+"speeches":`Speeches`,
+"interj":`Interjections`,
+"c1-n":`no difference (Senate: 0.458 vs 0.462)`,
+"c2-l":`“!” per 100 words, Assembly`,
+"c2-n":`in interjections (Senate: ×47)`,
+
+"h2-d":`In three parliaments out of four, confrontation calls for a reply`,
+"p-d1":`Only the Assembly keeps the room's reactions in its transcripts (3.8% of speeches, against 0.08% at most elsewhere). To compare the four parliaments, we used a common indicator: is the next speaking turn a confrontation?`,
+"p-d2":`In the Assembly, the Senate and the Commons, the most confrontational speeches make a reply more likely. Emotional vocabulary, on the other hand, has no consistent effect from one parliament to another.`,
+"mut-d1":`Change between the highest third and the lowest third. *US Congress: the <em>Congressional Record</em> hardly notes any confrontation, and its short lines are mostly formulas such as “I yield”. This indicator is unreliable there.`,
+"lg-d1":`Direct confrontation`,
+"lg-d2":`Emotional vocabulary`,
+"mut-d2":`Cards: probability that the next speaking turn is a confrontation, after a confrontation and after a speech.`,
+
+"h2-t":`Test a speech`,
+"p-t":`Paste a text. The model counts direct address (“you”, “your”, or French “vous”, “votre”, “vos”) and exclamation marks, then estimates the probability that such a speech is followed by a reaction recorded in the chamber.`,
+"pre0":`Confrontational speech`,
+"pre1":`Technical speech`,
+"pre2":`Clear`,
+"txt-aria":`Speech text`,
+"mut-t":`Simple logistic model (address, exclamations, length), calibrated on the Assembly's average reaction rate (3.8%). This is an educational tool, not a reliable prediction for any particular speech.`,
+"t-prob":`Estimated probability of a reaction`,
+"t-v":`“you” per 100 words`,
+"t-e":`“!” per 100 words`,
+"t-w":`Words`,
+"t-avg":`Assembly average rate`,
+
+"h2-q":`Excerpts that made the room react`,
+
+"h2-m":`Method`,
+"m1":`<strong>Data:</strong> 869,896 speaking turns, or 217,474 per parliament (National Assembly, Senate, House of Commons, US Congress), from 1988 to 2026.`,
+"m2":`<strong>Measuring reactions:</strong> stage directions (applause, “Très bien !”, exclamations, protests, laughter; “Hear, hear” and “Interruption” in English) are extracted with readable rules. Procedural mentions are excluded.`,
+"m3":`<strong>No information leakage:</strong> stage directions are removed from the text before style is computed. Direct address is defined for each language: “vous” in French, “you” and “the hon. Gentleman” in the British Parliament.`,
+"m4":`<strong>Models:</strong> logistic regressions with year fixed effects, run separately for each parliament. 5-fold cross-validation, gradient boosting, permutation importance.`,
+"m5":`<strong>Frugality:</strong> no GPU and no language model. One million lines are processed in under a minute on a CPU.`,
+"h2-l":`Limitations`,
+"l1":`The recording of reactions varies strongly from year to year, probably because of changes in transcription. This is why the models include year fixed effects.`,
+"l2":`The transcripts of the Senate, the Commons and Congress hardly preserve any of the chamber's reactions.`,
+"l3":`The analysis of turn sequences assumes that the order of the lines follows the order of the sitting.`,
+"l4":`These are correlations, not causation.`,
+"f1":`<strong>Team 22</strong>: Donatien Flipo, Rathin Dharani, Pierre Rollin, Yunes Semlali, Aaron Yazdi`,
+"f2":`Hi!ckathon #7, Hi! PARIS, November 2026. Code: <a href="https://github.com/">[link to GitHub repository]</a>. Project carried out as part of the public Hi!ckathon #7 repository.`
+};
+
+/* ---------- Strings produced by JavaScript ---------- */
+const D={
+fr:{title:"Applaudir ou protester",tribune:"Tribune",pct:" %",colon:" : ",
+ tiers:["Tiers faible","Tiers moyen","Tiers élevé"],ofReact:"des réactions",
+ hemiConf:"Classement par interpellation : plus de la moitié des réactions viennent du tiers le plus interpellant.",
+ hemiLex:"Classement par vocabulaire émotionnel : les réactions se répartissent davantage.",
+ hemiTail:" Un siège = environ 10 des 3 039 réactions consignées (Assemblée, 2007-2024).",
+ ci:"IC",
+ thNames:["Adresse « vous »","Exclamations","Arousal lexical","Valence lexicale"],
+ intlNames:["Assemblée nationale","Sénat","Chambre des communes","Congrès US*"],
+ chainNames:["Assemblée","Sénat","Communes","Congrès*"],
+ vs:b=>`contre ${b} % après un discours`,
+ src:"Assemblée nationale",qNote:"",
+ RL:{applause:"Applaudissements",disapproval:"Exclamations",laughter:"Rires"},
+ empty:"Collez un texte pour voir l'estimation.",
+ dec:x=>x.replace(".",",")},
+en:{title:"Applaud or protest?",tribune:"Rostrum",pct:"%",colon:": ",
+ tiers:["Low third","Middle third","High third"],ofReact:"of reactions",
+ hemiConf:"Ranked by confrontation: more than half of the reactions come from the most confrontational third.",
+ hemiLex:"Ranked by emotional vocabulary: reactions are spread more evenly.",
+ hemiTail:" One seat = about 10 of the 3,039 recorded reactions (National Assembly, 2007-2024).",
+ ci:"CI",
+ thNames:["Direct address (“you”)","Exclamations","Lexical arousal","Lexical valence"],
+ intlNames:["National Assembly","Senate","House of Commons","US Congress*"],
+ chainNames:["Assembly","Senate","Commons","Congress*"],
+ vs:b=>`vs. ${b}% after a speech`,
+ src:"National Assembly",qNote:" (translated from French)",
+ RL:{applause:"Applause",disapproval:"Exclamations",laughter:"Laughter"},
+ empty:"Paste a text to see the estimate.",
+ dec:x=>x}
+};
+const d=()=>D[lang];
+const fmt=v=>d().dec(v.toFixed(1));
+const pc=v=>fmt(v)+d().pct;
+
+/* ---------- Static text swapping ---------- */
+const FR={};
+const tEls=[...document.querySelectorAll("[data-t]")];
+tEls.forEach(e=>FR[e.dataset.t]=e.innerHTML);
+const aEls=[...document.querySelectorAll("[data-t-aria]")];
+aEls.forEach(e=>FR[e.dataset.tAria]=e.getAttribute("aria-label"));
+const nEls=[...document.querySelectorAll("[data-num]")];
+nEls.forEach(e=>e.dataset.fr=e.textContent);
+const pick=k=>lang==="en"&&EN[k]!==undefined?EN[k]:FR[k];
+function applyStatic(){
+ tEls.forEach(e=>e.innerHTML=pick(e.dataset.t));
+ aEls.forEach(e=>e.setAttribute("aria-label",pick(e.dataset.tAria)));
+ nEls.forEach(e=>e.textContent=lang==="en"?e.dataset.fr.replace(",",".").replace(" %","%"):e.dataset.fr)}
+
+/* ---------- Data ---------- */
+const SHARES={conf:[25.4,22.2,52.4],lex:[20.5,37.5,42.0]};
+const GRAD={conf:[[2.89,2.69,3.10],[2.52,2.34,2.72],[5.96,5.68,6.25]],lex:[[2.33,2.16,2.52],[4.27,4.04,4.52],[4.77,4.52,5.03]]};
+const TH=[[[1.322,1.269,1.376],[1.314,1.256,1.375]],[[1.254,1.214,1.295],[1.271,1.230,1.314]],[[1.617,1.537,1.701],[1.245,1.174,1.321]],[[1.313,1.250,1.380],[0.937,0.884,0.993]]];
+const INTL=[[13.2,3.4],[15.0,19.8],[16.8,-11.1],[-17.2,-17.0]];
+const CHAIN=[[41,28],[33,26],[15,9],[32,21]];
+const QUOTES=[
+{"date":"2007-07-18","excerpt":"Vous n'avez pas de chance ! Voilà cinq ans que vous êtes au pouvoir et vous n'avez pas cessé de faillir à vos responsabilités !   Avec cette loi, vous continuerez à décevoir les Français, mais ce sera sans nous !…","en":"You're out of luck! For five years you've been in power and you have never stopped failing in your responsibilities! With this law, you will keep disappointing the French people, but you'll do it without us!…","reaction":"applause","confrontation_index":8.45},
+{"date":"2013-02-05","excerpt":"Vous portez un coup terrible au théâtre de boulevard ! La belle-mère disparaît ! Eh oui, mes chers collègues ! C'est pourquoi je souhaite que soit associée à nos débats Mme Filippetti, ministre de la culture !…","en":"You are dealing a terrible blow to boulevard theatre! The mother-in-law disappears! Yes indeed, my dear colleagues! That is why I would like Ms Filippetti, the Minister of Culture, to be involved in our debates!…","reaction":"applause","confrontation_index":8.33},
+{"date":"2012-07-16","excerpt":"Et, vous, qu'avez-vous fait ? En 2001, vous avez voté la taxe sur les transactions financières – à taux zéro…  Quel courage ! Alors, monsieur Emmanuelli, vous vous honoreriez en arrêtant de donner des leçons !…","en":"And you, what did you do? In 2001, you voted for the financial transactions tax – at a zero rate… What courage! So, Mr Emmanuelli, you would do yourself credit by ceasing to lecture us!…","reaction":"applause","confrontation_index":7.36},
+{"date":"2009-02-12","excerpt":"Ce n'est pas fromage ou dessert ! CME, CRU, tout ce que vous voulez !   Monsieur le rapporteur, dans mon amendement, il n'est pas question de la qualité des soins. Vous ne l'avez pas lu !…","en":"It's not cheese or dessert! CME, CRU, whatever you like! Mr Rapporteur, my amendment says nothing about the quality of care. You haven't read it!…","reaction":"laughter","confrontation_index":7.24}];
+const PRE={
+fr:["Vous n'avez pas de chance ! Voilà cinq ans que vous êtes au pouvoir et vous n'avez pas cessé de faillir à vos responsabilités ! Avec cette loi, vous continuerez à décevoir les Français, mais ce sera sans nous !","L'article 4 du projet de loi prévoit que les crédits de la mission sont répartis entre les programmes selon les modalités fixées par décret. La commission a adopté cet amendement de précision rédactionnelle, qui vise à harmoniser la rédaction de l'alinéa avec celle du code général des collectivités territoriales.",""],
+en:["You're out of luck! For five years you've been in power and you have never stopped failing in your responsibilities! With this law, you will keep disappointing the French people, but you'll do it without us!","Article 4 of the bill provides that the mission's appropriations are allocated among the programmes according to terms set by decree. The committee adopted this drafting amendment, which aims to align the wording of the paragraph with that of the general code of local authorities.",""]};
+
+/* ---------- Hemicycle: 300 seats = 3 039 reactions; wedges = tercile of the speech that caused them ---------- */
+const pos=[];const rows=9,r0=120,dr=19,total=300;
+const lens=[];let sum=0;for(let k=0;k<rows;k++){lens.push(r0+k*dr);sum+=r0+k*dr}
+const per=lens.map(l=>Math.round(total*l/sum));per[rows-1]+=total-per.reduce((a,b)=>a+b,0);
+for(let k=0;k<rows;k++){const R=lens[k];for(let i=0;i<per[k];i++){const a=Math.PI-(i+0.5)/per[k]*Math.PI;pos.push({x:300+R*Math.cos(a),y:300-R*Math.sin(a),a})}}
+pos.sort((p,q)=>q.a-p.a);
+const hemi=$("hemi");
+hemi.innerHTML=pos.map((p,i)=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7.2" style="transition:fill .6s ease ${(i%30)*10}ms"></circle>`).join("")+
+ `<rect x="262" y="284" width="76" height="22" rx="4" fill="var(--ink)" opacity=".85"></rect><text id="tribune" x="300" y="299" text-anchor="middle" font-size="11" fill="var(--bg)" font-family="Public Sans">Tribune</text>`;
+const circles=[...hemi.querySelectorAll("circle")];
+const SEATCOL=["var(--seat)","color-mix(in srgb,var(--red) 45%,var(--seat))","var(--red)"];
+let hm="conf",bm="conf";
+function paint(m){
+ hm=m;
+ const s=SHARES[m],n0=Math.round(s[0]*3),n1=Math.round(s[1]*3);
+ circles.forEach((c,i)=>c.setAttribute("fill",SEATCOL[i<n0?0:i<n0+n1?1:2]));
+ $("hemi-leg").innerHTML=[0,1,2].map(j=>`<span><i style="background:${SEATCOL[j]}"></i>${d().tiers[j]}${d().colon}<strong>${pc(s[j])}</strong> ${d().ofReact}</span>`).join("");
+ $("h-conf").setAttribute("aria-pressed",m==="conf");$("h-lex").setAttribute("aria-pressed",m==="lex");
+ $("hemi-note").textContent=(m==="conf"?d().hemiConf:d().hemiLex)+d().hemiTail;
+ $("tribune").textContent=d().tribune}
+$("h-conf").onclick=()=>paint("conf");$("h-lex").onclick=()=>paint("lex");
+
+/* ---------- Tercile bars ---------- */
+function bars(m){bm=m;const c=m==="conf"?"var(--red)":"var(--lex)";
+ $("bars").innerHTML=GRAD[m].map(([v,lo,hi])=>`<div class="bar"><b>${pc(v)}</b><div style="height:${(v/7*100).toFixed(1)}%;background:${c}"></div><small>${d().ci} ${fmt(lo)}-${pc(hi)}</small></div>`).join("");
+ $("m-conf").setAttribute("aria-pressed",m==="conf");$("m-lex").setAttribute("aria-pressed",m==="lex")}
+$("m-conf").onclick=()=>bars("conf");$("m-lex").onclick=()=>bars("lex");
+
+/* ---------- Two theatres: log scale 0.8..1.8 ---------- */
+const X=v=>(Math.log(v)-Math.log(0.8))/(Math.log(1.8)-Math.log(0.8))*100;
+function theatres(){
+ $("th").innerHTML=TH.map(([a,b],i)=>`<div>${esc(d().thNames[i])}</div><div class="track" style="--x1:${X(1)}%"><span class="one"></span>`+
+  [[a,"red",9],[b,"dis",21]].map(([c,col,top])=>`<span class="ci" style="top:${top+4}px;left:${X(c[1])}%;width:${X(c[2])-X(c[1])}%;background:var(--${col})"></span><span class="pt" style="top:${top}px;left:${X(c[0])}%;background:var(--${col})" title="${fmt(c[0])}"></span>`).join("")+`</div>`).join("");
+ $("axis").innerHTML=[0.8,1,1.25,1.6].map(v=>`<span style="left:${X(v)}%">${d().dec(String(v))}</span>`).join("")}
+
+/* ---------- International ---------- */
+const XI=v=>(v+24)/52*100;
+function intl(){
+ $("intl").innerHTML=INTL.map(([c,l],i)=>`<div>${esc(d().intlNames[i])}</div><div class="bars2" style="border-left:none">`+
+  `<span style="position:absolute;left:${XI(0)}%;top:0;bottom:0;border-left:1px solid var(--ink)"></span>`+
+  [[c,"red",4],[l,"lex",24]].map(([v,col,top])=>{const neg=v<0;const L=neg?XI(v):XI(0),W=Math.abs(XI(v)-XI(0));
+    return `<div class="b${neg?" neg":""}" style="top:${top}px;left:${L}%;width:${W}%;background:var(--${col})"><span>${v>0?"+":"−"}${Math.abs(v).toFixed(0)}${d().pct}</span></div>`}).join("")+`</div>`).join("");
+ $("chain").innerHTML=CHAIN.map(([a,b],i)=>`<div class="card"><span class="mut">${esc(d().chainNames[i])}</span><b>${a}${d().pct}</b><span class="mut">${d().vs(b)}</span></div>`).join("")}
+
+/* ---------- Quotes ---------- */
+function quotes(){
+ $("quotes").innerHTML=QUOTES.map(q=>{const text=lang==="en"?q.en:q.excerpt;const lab=d().RL[q.reaction]||q.reaction;
+  return `<blockquote${lang==="en"?' lang="en"':''}>${esc(text)}<span class="didas"> (${esc(lab)}.)</span><cite>${esc(d().src)}, ${esc(q.date)}${esc(d().qNote)}</cite></blockquote>`}).join("")}
+
+/* ---------- Tester, recalibrated to the Assemblée's 3.8 % base rate ---------- */
+const RX=/\b(vous|votre|vos|you|your|yours)\b/gi;
+function score(){const t=$("txt").value;const words=(t.match(/\S+/g)||[]).length;
+ if(!words){$("prob").textContent="-";["sv","se","sw"].forEach(i=>$(i).textContent="-");$("hl").textContent=d().empty;return}
+ const v=(t.match(RX)||[]).length,e=(t.match(/!/g)||[]).length;
+ const vd=100*v/words,ed=100*e/words;
+ const z=-4.846+0.4054*vd+0.1467*ed+0.2092*Math.log1p(words);
+ const p=Math.min(0.99,1/(1+Math.exp(-z)));
+ $("prob").textContent=(p<0.1?d().dec((p*100).toFixed(1)):Math.round(p*100))+d().pct;$("sv").textContent=fmt(vd);$("se").textContent=fmt(ed);$("sw").textContent=words;
+ $("hl").innerHTML=esc(t).replace(RX,"<mark>$1</mark>").replace(/!/g,"<em>!</em>")}
+$("txt").addEventListener("input",score);
+document.querySelectorAll(".presets button").forEach(b=>b.onclick=()=>{$("txt").value=PRE[lang][+b.dataset.p];score()});
+
+/* ---------- Language switch ---------- */
+function renderDynamic(){paint(hm);bars(bm);theatres();intl();quotes();score()}
+function setLang(l){
+ const old=lang;
+ /* if the box still holds a preset, swap it to the new language */
+ const cur=$("txt").value,i=PRE[old].findIndex((p,k)=>k<2&&p===cur);
+ lang=l;
+ if(i>=0)$("txt").value=PRE[l][i];
+ document.documentElement.lang=l;document.title=d().title;
+ $("l-fr").setAttribute("aria-pressed",l==="fr");$("l-en").setAttribute("aria-pressed",l==="en");
+ applyStatic();renderDynamic();
+ try{localStorage.setItem("lang",l)}catch(e){}}
+$("l-fr").onclick=()=>setLang("fr");$("l-en").onclick=()=>setLang("en");
+
+/* ---------- Init (French by default; ?lang=en or a saved choice switches to English) ---------- */
+$("txt").value=PRE.fr[0];
+renderDynamic();
+let start="fr";
+try{const q=new URLSearchParams(location.search).get("lang");start=(q==="en"||q==="fr")?q:(localStorage.getItem("lang")||"fr")}catch(e){}
+if(start==="en")setLang("en");
+}
+</script>
+</body>
+</html>
